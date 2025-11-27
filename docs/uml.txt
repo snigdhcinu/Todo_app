@@ -1,0 +1,151 @@
+CREATE A UML FOR FOLLOWING SECTIONS, ONCE PROJECT DONE.
+
+
+2.1 High-Level Architecture Diagram (C4-style / block diagram)
+
+* Browser (Svelte App)
+    → sends REST calls over HTTPS
+    → includes JWT access token
+
+* API Server (Express)
+    Routes:
+        /auth/*
+        /tasks/*
+
+    Middleware:
+        auth middleware (JWT verify)
+        validation middleware
+
+    Services:
+        AuthService
+        TaskService
+
+    Data Access Layer:
+        UserRepository
+        TaskRepository
+
+* Database (MongoDB)
+    Collections:
+        users
+        tasks
+
+    Data flow (directional):
+        Frontend ⇄ API ⇄ DB
+
+You can draw boxes:
+    Box: Client
+    Box: API Server
+    Box: Database
+    with arrows:
+        Client → API (HTTP JSON)
+        API → DB (queries)
+        DB → API (results)
+        API → Client (JSON response)
+
+
+2.2 Backend Class Diagram (UML-ish)
+
+Classes / responsibilities:
+* AuthController
+    login(), register(), refresh()
+
+* TaskController
+    getTasks(), createTask(), updateTask(), deleteTask()
+
+* AuthService
+    validateCredentials(email, password)
+    hashPassword(password)
+    generateTokens(userId)
+
+* TaskService
+    getUserTasks(userId, filters)
+    createTask(userId, taskData)
+    updateTask(userId, taskId, patchData)
+    deleteTask(userId, taskId)
+
+* UserRepository
+    findByEmail(email)
+    createUser(userData)
+
+* TaskRepository
+    findByOwner(userId, filters)
+    insertTask(taskDoc)
+    updateTask(taskId, patchData) (with owner check)
+    deleteTask(taskId, ownerId)
+
+* User
+    _id
+    email
+    passwordHash
+    createdAt
+    updatedAt
+
+* Task
+    _id
+    ownerId
+    title
+    description
+    status
+    priority
+    dueDate
+    completed
+    createdAt
+    updatedAt
+
+* Relationships (how to show in diagram):
+    AuthController → uses → AuthService
+    TaskController → uses → TaskService
+    AuthService → uses → UserRepository
+    TaskService → uses → TaskRepository
+    UserRepository → persists → User
+    TaskRepository → persists → Task
+
+
+2.3 Sequence Diagram: "User creates a new task"
+
+Actors:
+    User → Frontend → TaskController → TaskService → TaskRepository → DB
+
+Flow:
+    User clicks "Add Task" in UI
+    Frontend sends POST /api/tasks with body {title, ...} and header Authorization: Bearer <token>
+
+TaskController.createTask():
+    runs authMiddleware first → extracts userId from token
+    calls TaskService.createTask(userId, taskData)
+
+TaskService.createTask():
+    builds task doc with ownerId = userId
+    calls TaskRepository.insertTask(taskDoc)
+    TaskRepository.insertTask() writes to MongoDB
+    MongoDB returns inserted _id
+    TaskService returns full task
+    TaskController returns HTTP 201 with task JSON
+    Frontend updates UI list
+
+Why this matters:
+    It shows you understand request auth, service layer, and persistence.
+
+
+2.4 Sequence Diagram: "Get tasks with filter"
+
+Actors:
+    User → Frontend → TaskController → TaskService → TaskRepository → DB
+
+Flow:
+    * User sets filter status = "todo"
+    * Frontend calls GET /api/tasks?status=todo
+    * Auth middleware extracts userId
+    * TaskController.getTasks() calls,
+        TaskService.getUserTasks(userId, {status:"todo"})
+
+    * TaskService.getUserTasks() calls,
+        TaskRepository.findByOwner(userId, {status:"todo"})
+
+    * Repo runs a Mongo query:
+        { ownerId: userId, status: "todo" }
+        with sort options
+
+    * Results bubble back up → frontend renders
+
+    This demonstrates per-user data isolation.

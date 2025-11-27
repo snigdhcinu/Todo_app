@@ -1,0 +1,4 @@
+1. Resolve all TODOs
+2. Write a system-start script(which builds frontend and backend).
+3. Implement an auth flow.
+4. Extract auth and users micro-srv.

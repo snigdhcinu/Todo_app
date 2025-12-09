@@ -35,7 +35,7 @@ app.use('/api', apiRoutes);
 // SPA fallback
 
 // serve static files from here
-const staticPath = path.join(__dirname, 'frontend/dist');
+const staticPath = path.join(__dirname, '../frontend/dist');
 app.use(express.static(staticPath));
 
 // use catch-all route, single client-side routing handles rest.

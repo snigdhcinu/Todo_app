@@ -70,8 +70,19 @@ const updateTask = async (id, data) => {
 }
 
 // DELETE
-const deleteTask = async (id) => {
-    const url  = `${API_BASE}/api/tasks/delete/${encodeURIComponent(id)}`;
+// Accepts id and optional createdBy to include in query string
+const deleteTask = async (id, createdBy) => {
+    let url  = `${API_BASE}/api/tasks/delete/${encodeURIComponent(id)}`;
+    if (createdBy) {
+        const sep = url.includes('?') ? '&' : '?';
+        url = `${url}${sep}createdBy=${encodeURIComponent(createdBy)}`;
+    }
+    else {
+        const err = new Error ("createdBy missing");
+        console.error ({ err }, "error deleting task");
+        throw err;
+    }
+
     const options = {
         method  : "DELETE",
     };

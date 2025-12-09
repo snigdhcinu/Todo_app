@@ -21,3 +21,4 @@ const listenOnPort = () => {
         process.exit(1);
     }
 })();
+

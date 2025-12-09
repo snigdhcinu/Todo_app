@@ -22,6 +22,11 @@
 
             /* soft overlay to keep content readable */
             position: relative;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         &::before {

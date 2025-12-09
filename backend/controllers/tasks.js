@@ -18,6 +18,8 @@ const createTask = async (req, res) => {
 const updateTask = async (req, res) => {
   const createdBy = req.user?.id || req.body?.createdBy;
   const { id } = req.params;
+
+  if (!createdBy || !id) return res.status (500).json({ error: "createdBy or id missing"});
   const body   = _extractBody (req.body, "update");
 
   const updated = await Task.findOneAndUpdate(
@@ -34,10 +36,13 @@ const deleteTask = async (req, res) => {
   const createdBy = req.user?.id || req.query?.createdBy;
   const { id }    = req.params;
 
+  if (!createdBy || !id) return res.status (500).json({ error: "createdBy or id missing"});
+
   const deleted = await Task.findOneAndDelete({ _id: id, createdBy });
 
   if (!deleted) return res.status(404).json({ error: 'Task not found' });
-  res.status(204).send();
+  res.status(200).send({result: "Ok"});
+  //res.status(204).send({result: "Ok"});
 };
 
 
